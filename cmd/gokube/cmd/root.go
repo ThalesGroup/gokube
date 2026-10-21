@@ -25,12 +25,13 @@ import (
 	"github.com/gemalto/gokube/pkg/helmimage"
 	"github.com/gemalto/gokube/pkg/helmpush"
 	"github.com/gemalto/gokube/pkg/helmspray"
+	"github.com/gemalto/gokube/pkg/k9s"
 	"github.com/gemalto/gokube/pkg/kubectl"
 	"github.com/gemalto/gokube/pkg/minikube"
 	"github.com/gemalto/gokube/pkg/stern"
-	"github.com/gemalto/gokube/pkg/k9s"
 	"github.com/gemalto/gokube/pkg/utils"
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 	"os"
 )
 
@@ -58,6 +59,7 @@ const (
 
 var kubernetesVersion string
 var containerRuntime string
+var minikubeDriver string
 var kubectlURL string
 var kubectlVersion string
 var minikubeURL string
@@ -136,6 +138,22 @@ func loadURLVersionsFromEnv() {
 	sternVersion = utils.GetValueFromEnv("STERN_VERSION", DEFAULT_STERN_VERSION)
 	k9sURL = utils.GetValueFromEnv("K9S_URL", k9s.DEFAULT_URL)
 	k9sVersion = utils.GetValueFromEnv("K9S_VERSION", DEFAULT_K9S_VERSION)
+}
+
+func defaultMinikubeDriver() string {
+	return DEFAULT_MINIKUBE_DRIVER
+}
+
+func defaultGokubeCheckIP() string {
+	return DEFAULT_GOKUBE_CHECK_IP
+}
+
+func configuredMinikubeDriver() string {
+	driver := viper.GetString("minikube-driver")
+	if len(driver) == 0 {
+		driver = utils.GetValueFromEnv("MINIKUBE_DRIVER", defaultMinikubeDriver())
+	}
+	return driver
 }
 
 func upgradeDependencies() error {
